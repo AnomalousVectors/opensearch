@@ -1,0 +1,9 @@
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "${ADMIN_HASH}"
+  reserved: true
+  backend_roles:
+    - "admin"

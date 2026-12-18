@@ -30,6 +30,8 @@ USER opensearch
 RUN /usr/share/opensearch/bin/opensearch-plugin install --batch transport-reactor-netty4
 
 # Config templates (repo is source of truth; baked into the image at build)
+COPY --chown=opensearch:opensearch --chmod=600 config/internal_users.empty.yml /usr/share/opensearch/config/opensearch-security/internal_users.yml
+COPY --chown=opensearch:opensearch config/internal_users.yml /templates/internal_users.yml
 COPY --chown=opensearch:opensearch config/opensearch.yml /usr/share/opensearch/config/opensearch.yml
 COPY --chown=opensearch:opensearch config/opensearch-performance-analyzer/ /usr/share/opensearch/config/opensearch-performance-analyzer/
 
@@ -37,7 +39,7 @@ COPY --chown=opensearch:opensearch config/opensearch-performance-analyzer/ /usr/
 COPY --chown=opensearch:opensearch --chmod=755 scripts/generate-certs.sh /usr/share/opensearch/scripts/generate-certs.sh
 COPY --chown=opensearch:opensearch --chmod=755 entrypoint-wrapper.sh /usr/share/opensearch/entrypoint-wrapper.sh
 RUN sed -i 's/\r$//' /usr/share/opensearch/scripts/generate-certs.sh /usr/share/opensearch/entrypoint-wrapper.sh \
-  && sed -i 's/\r$//' /usr/share/opensearch/config/opensearch.yml
+  && sed -i 's/\r$//' /usr/share/opensearch/config/opensearch.yml /templates/internal_users.yml
 
 ENTRYPOINT ["/usr/share/opensearch/entrypoint-wrapper.sh"]
 CMD ["opensearch"]

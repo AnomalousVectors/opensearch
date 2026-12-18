@@ -4,7 +4,7 @@
 
 services:
   opensearch:
-    image: anomalousvectors/opensearch:3.7.0-av.6
+    image: anomalousvectors/opensearch:3.10.0-av.1
     pull_policy: always
     container_name: opensearch
     environment:
@@ -12,7 +12,7 @@ services:
       - node.name=opensearch
       - bootstrap.memory_lock=true
       - OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS}
-      - DISABLE_INSTALL_DEMO_CONFIG=false
+      - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=false
       - OPENSEARCH_PUBLISH_HOST=${OPENSEARCH_PUBLISH_HOST}
       - OPENSEARCH_BIND_ADDRESS=${OPENSEARCH_BIND_ADDRESS}
@@ -40,7 +40,7 @@ services:
       start_period: 60s
 
   opensearch-dashboards:
-    image: anomalousvectors/opensearch-dashboards:3.7.0-av.6
+    image: anomalousvectors/opensearch-dashboards:3.10.0-av.1
     pull_policy: always
     container_name: opensearch-dashboards
     ports:

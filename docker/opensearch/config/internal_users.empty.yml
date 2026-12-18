@@ -1,0 +1,4 @@
+# OpenSearch reads this file even on restart. Existing users live in the security index.
+_meta:
+  type: "internalusers"
+  config_version: 2

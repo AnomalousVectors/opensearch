@@ -3,6 +3,16 @@ set -e
 CONF_SRC="${OPENSEARCH_PATH_CONF:-/usr/share/opensearch/config}"
 CERT_DIR="$CONF_SRC/certs"
 
+# Only a fresh node needs the initial users file. Restarts use the persisted security index.
+if [[ ( "${1:-opensearch}" == opensearch || "$1" == -* ) && ! -d /usr/share/opensearch/data/nodes ]]; then
+  : "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:?An initial admin password is required for first start}"
+  admin_hash="$(/usr/share/opensearch/plugins/opensearch-security/tools/hash.sh -env OPENSEARCH_INITIAL_ADMIN_PASSWORD)"
+  unset OPENSEARCH_INITIAL_ADMIN_PASSWORD
+  # The upstream entrypoint resets OPENSEARCH_PATH_CONF to the image's config directory.
+  ADMIN_HASH="${admin_hash:?Could not hash the initial admin password}" envsubst \
+    < /templates/internal_users.yml > /usr/share/opensearch/config/opensearch-security/internal_users.yml
+fi
+
 # Generate certs if missing (OpenSearch and/or Dashboards leaf certs)
 if [ ! -f "$CERT_DIR/opensearch.pem" ] || [ ! -f "$CERT_DIR/opensearch-key.pem" ] || \
    [ ! -f "$CERT_DIR/dashboards.pem" ] || [ ! -f "$CERT_DIR/dashboards-key.pem" ]; then
