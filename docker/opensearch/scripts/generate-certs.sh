@@ -5,7 +5,8 @@
 #   root-ca.pem, root-ca-key.pem
 #   opensearch.pem, opensearch-key.pem (OpenSearch; CN=opensearch)
 #   dashboards.pem, dashboards-key.pem (Dashboards; CN=opensearch-dashboards)
-# If CA already exists, only missing certs are created (e.g. dashboards only).
+#   client.pem, client-key.pem (ingest client; CN=client)
+# If CA already exists, only missing certs are created.
 
 set -e
 OUT_DIR="${1:-/usr/share/opensearch/config/certs}"
@@ -51,6 +52,22 @@ EOF
   openssl x509 -req -in dashboards.csr -CA root-ca.pem -CAkey root-ca-key.pem \
     -out dashboards.pem -days 3650 -sha256 -extfile dashboards.ext
   rm -f dashboards.csr dashboards.ext
+fi
+
+# Ingest client cert: CN=client. Username for certificate authentication is "client".
+if [ ! -f client.pem ] || [ ! -f client-key.pem ]; then
+  openssl genrsa -out client-key.pem 2048
+  openssl req -new -key client-key.pem -out client.csr \
+    -subj "/C=US/ST=State/L=City/O=AnomalousVectors/OU=Dev/CN=client"
+  cat > client.ext << EOF
+authorityKeyIdentifier=keyid,issuer
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=clientAuth
+EOF
+  openssl x509 -req -in client.csr -CA root-ca.pem -CAkey root-ca-key.pem \
+    -out client.pem -days 3650 -sha256 -extfile client.ext
+  rm -f client.csr client.ext
 fi
 
 # Private keys: owner read/write only. Directory: owner-only access.
